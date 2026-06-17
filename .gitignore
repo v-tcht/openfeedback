@@ -1,0 +1,21 @@
+# Go
+/server/openfeedback
+*.test
+/data/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# Env
+.env
+.env.local
+
+# Examples
+examples/
+
+# Tools
+.cursor/
+.claude/
