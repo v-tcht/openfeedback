@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: OpenFeedback API
+  description: >
+    Lightweight, stdlib-only feedback-collection service. Clients submit feedback
+    (title, description, optional user info, environment, and screenshots) which is
+    persisted and fanned out to configured delivery sinks (e.g. Slack).
+  version: "1.0.0"
+servers:
+  - url: http://localhost:8080
+    description: Local development
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      operationId: health
+      responses:
+        "200":
+          description: Service is up.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ok
+  /v1/feedback:
+    post:
+      summary: Submit feedback
+      operationId: submitFeedback
+      description: >
+        Accepts a multipart/form-data submission. Requires a valid X-Project-Key
+        header and an allowlisted Origin. Screenshots are validated by content
+        sniffing (not the client-declared Content-Type).
+      parameters:
+        - in: header
+          name: X-Project-Key
+          required: true
+          description: Shared project key. Compared in constant time.
+          schema:
+            type: string
+        - in: header
+          name: Origin
+          required: false
+          description: Browser origin, validated against the server allowlist.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description]
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 10000
+                user_name:
+                  type: string
+                  maxLength: 255
+                user_email:
+                  type: string
+                  maxLength: 255
+                environment:
+                  type: string
+                  description: >
+                    JSON-encoded Environment object (user_agent, url, route,
+                    app_version, app_commit_sha, viewport, screen, extra).
+                screenshots:
+                  type: array
+                  description: >
+                    Up to 10 image files, max 10 MB each. Allowed sniffed types:
+                    image/png, image/jpeg, image/gif, image/webp.
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "200":
+          description: Feedback accepted and delivered.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+        "401":
+          description: Missing or invalid project key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Origin not allowed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request body or a screenshot is too large.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: A screenshot has an unsupported media type.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Validation failed (e.g. missing/oversized field, bad environment JSON, too many screenshots).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Per-IP rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Delivery to the upstream sink failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    options:
+      summary: CORS preflight
+      operationId: feedbackPreflight
+      responses:
+        "204":
+          description: Preflight OK; CORS headers returned.
+        "403":
+          description: Origin not allowed.
+  /media/{name}:
+    get:
+      summary: Fetch a stored screenshot
+      operationId: getMedia
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The screenshot file.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: File not found.
+components:
+  schemas:
+    FeedbackResponse:
+      type: object
+      required: [id, screenshots]
+      properties:
+        id:
+          type: string
+          example: fb_3f9a1c0b7e5d4c2a8b6f0e1d
+        screenshots:
+          type: array
+          items:
+            type: string
+            format: uri
+          example:
+            - http://localhost:8080/media/3f9a1c0b-a.png
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: title is required and must be 1-255 characters
