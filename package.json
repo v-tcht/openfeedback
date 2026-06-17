@@ -1,0 +1,17 @@
+{
+  "name": "openfeedback-monorepo",
+  "private": true,
+  "description": "Lightweight, self-hostable, open-source in-app feedback widget and collector (Go backend + Preact widget).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openfeedback/openfeedback.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
