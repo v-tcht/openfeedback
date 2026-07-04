@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenFeedback</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink-900: #16161d;
+      --ink-700: #34343f;
+      --ink-500: #5d5d6b;
+      --ink-300: #9a9aa6;
+      --ink-200: #c4c4cc;
+      --paper: #fbf3e0;
+      --paper-deep: #f3e7cb;
+      --paper-line: #e7d8b3;
+      --grape: #4f46e5;
+      --grape-hover: #3a30c9;
+      --success: #1fa85c;
+      --success-100: #d8f3e3;
+      --danger: #e23d3d;
+      --danger-100: #fbe0e0;
+      --shadow-sticker: 3px 3px 0 var(--ink-900);
+      --radius: 8px;
+    }
+
+    body {
+      font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      width: 280px;
+      background: var(--paper);
+      color: var(--ink-700);
+      border: 2px solid var(--ink-900);
+    }
+
+    /* ── Header ────────────────────────────────────────── */
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 14px;
+      background: #fff;
+      border-bottom: 2px solid var(--ink-900);
+    }
+    .logo-mark {
+      position: relative;
+      width: 26px; height: 18px;
+      background: var(--ink-900);
+      border-radius: 6px 6px 4px 4px;
+      flex-shrink: 0;
+    }
+    .logo-mark::before,
+    .logo-mark::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--paper);
+    }
+    .logo-mark::before { left: 4px; }
+    .logo-mark::after { right: 4px; }
+    .wordmark {
+      font-weight: 400;
+      font-size: 14px;
+      color: var(--ink-900);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .wordmark b {
+      font-weight: 700;
+      color: var(--grape);
+    }
+
+    /* ── Body ──────────────────────────────────────────── */
+    .popup-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ── Field ─────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      font-family: 'Space Grotesk', monospace;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-900);
+      background: #fff;
+      border: 2px solid var(--ink-900);
+      border-radius: var(--radius);
+      outline: none;
+      transition: box-shadow 120ms;
+    }
+    input[type="text"]:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--grape) 30%, transparent);
+      border-color: var(--grape);
+    }
+
+    /* ── Buttons ───────────────────────────────────────── */
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--grape);
+      border: 2px solid var(--ink-900);
+      border-radius: var(--radius);
+      cursor: pointer;
+      box-shadow: var(--shadow-sticker);
+      transition: transform 120ms cubic-bezier(0.2,0.9,0.3,1.2),
+                  box-shadow 120ms cubic-bezier(0.2,0.9,0.3,1.2),
+                  background-color 120ms;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--grape-hover);
+      transform: translate(-1px,-1px);
+      box-shadow: 5px 5px 0 var(--ink-900);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translate(2px,2px);
+      box-shadow: 1px 1px 0 var(--ink-900);
+    }
+    .btn-primary:disabled {
+      background: var(--paper-deep);
+      color: var(--ink-300);
+      border-color: var(--ink-200);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-700);
+      background: #fff;
+      border: 2px solid var(--ink-900);
+      border-radius: var(--radius);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink-900);
+      transition: transform 120ms, box-shadow 120ms, background-color 120ms;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--paper-deep);
+      transform: translate(-1px,-1px);
+      box-shadow: 3px 3px 0 var(--ink-900);
+    }
+    .btn-ghost:active:not(:disabled) {
+      transform: translate(1px,1px);
+      box-shadow: 1px 1px 0 var(--ink-900);
+    }
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* ── Message ───────────────────────────────────────── */
+    .msg {
+      display: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 2px solid;
+    }
+    .msg.ok {
+      display: block;
+      background: var(--success-100);
+      color: var(--success);
+      border-color: var(--success);
+    }
+    .msg.err {
+      display: block;
+      background: var(--danger-100);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* ── Divider + footer ──────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 2px solid var(--paper-line);
+    }
+    .footer {
+      font-size: 11px;
+      color: var(--ink-500);
+      line-height: 1.5;
+    }
+    .footer a {
+      color: var(--grape);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="popup-header">
+    <div class="logo-mark"></div>
+    <a href="#" class="wordmark">Open<b>Feedback</b></a>
+  </header>
+
+  <div class="popup-body">
+    <div class="field">
+      <label for="projectId">Project ID</label>
+      <input id="projectId" type="text" placeholder="proj_…" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <button id="inject" class="btn-primary">Inject widget →</button>
+    <button id="remove" class="btn-ghost">Remove widget</button>
+
+    <div id="msg" class="msg"></div>
+
+    <hr class="divider" />
+    <p class="footer">
+      Widget is injected into the active tab.<br />
+      Project ID is saved locally.<br />
+      <a id="dashboard-link" href="#">Open dashboard →</a>
+    </p>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

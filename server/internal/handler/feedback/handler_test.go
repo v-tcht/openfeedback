@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"openfeedback/internal/sink"
+	appstore "openfeedback/internal/store"
 )
 
 // fakeSink records the last feedback sent and optionally fails.
@@ -166,7 +167,7 @@ func TestSubmitValidation(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			h := NewHandler(&fakeSink{}, &memStore{})
+			h := NewHandler(&fakeSink{}, &memStore{}, appstore.NoopProjectStore{})
 			body, ct := buildMultipart(t, tc.fields, tc.files)
 			req := httptest.NewRequest(http.MethodPost, "/v1/feedback", body)
 			req.Header.Set("Content-Type", ct)
@@ -198,7 +199,7 @@ func TestSubmitValidation(t *testing.T) {
 }
 
 func TestSubmitSinkFailure(t *testing.T) {
-	h := NewHandler(&fakeSink{failErr: context.DeadlineExceeded}, &memStore{})
+	h := NewHandler(&fakeSink{failErr: context.DeadlineExceeded}, &memStore{}, appstore.NoopProjectStore{})
 	body, ct := buildMultipart(t, []field{{"title", "bug"}, {"description", "broken"}}, nil)
 	req := httptest.NewRequest(http.MethodPost, "/v1/feedback", body)
 	req.Header.Set("Content-Type", ct)
@@ -206,7 +207,9 @@ func TestSubmitSinkFailure(t *testing.T) {
 
 	h.Submit(rec, req)
 
-	if rec.Code != http.StatusBadGateway {
-		t.Fatalf("status = %d, want %d", rec.Code, http.StatusBadGateway)
+	// Sink failure is non-fatal: the handler logs the error but still returns
+	// 200 so the widget shows success to the user.
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 }

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenFeedback — Add feedback to your site in minutes</title>
+  <meta name="description" content="Open-source feedback widget. One snippet. Zero backend. Deliver responses to Slack, Discord, or any webhook." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Tokens ─────────────────────────────────────────────────────────────── */
+    :root {
+      --ink-900: #16161d; --ink-700: #34343f; --ink-500: #5d5d6b;
+      --ink-300: #9a9aa6; --ink-200: #c4c4cc;
+      --paper: #fbf3e0; --paper-deep: #f3e7cb; --paper-line: #e7d8b3; --white: #ffffff;
+      --grape-700: #3a30c9; --grape-600: #4f46e5; --grape-500: #6a62ea;
+      --grape-100: #e7e4ff; --grape-050: #f2f0ff;
+      --magenta: #ff4f87; --magenta-100: #ffe1ec;
+      --lime: #b8e834; --lime-100: #eef9c9;
+      --cyan: #1fc8d6; --cyan-100: #d3f4f7;
+      --amber: #ffb22e; --amber-100: #ffeccb;
+      --success: #1fa85c; --success-100: #d8f3e3;
+      --danger: #e23d3d; --danger-100: #fbe0e0;
+      --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'Space Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --font-pixel: 'Silkscreen', 'Space Mono', monospace;
+      --radius-xs: 3px; --radius-sm: 5px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+      --border-w: 2px;
+      --shadow-sticker: 3px 3px 0 var(--ink-900);
+      --shadow-pop: 5px 5px 0 var(--ink-900);
+      --shadow-pop-lg: 8px 8px 0 var(--ink-900);
+      --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 120ms; --dur-base: 180ms; --dur-slow: 280ms;
+      --dotgrid: radial-gradient(var(--paper-line) 1px, transparent 1px);
+      --dotgrid-size: 16px 16px;
+    }
+
+    /* ─── Base ───────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--paper);
+      color: var(--ink-700);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Topbar ─────────────────────────────────────────────────────────────── */
+    .ds-topbar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 24px;
+      background: var(--white);
+      border-bottom: 2px solid var(--ink-900);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .ds-logo-mark {
+      width: 28px; height: 24px;
+      border: 2.5px solid var(--ink-900); border-radius: 6px;
+      background: var(--cyan-100); position: relative;
+      box-shadow: 2px 2px 0 var(--ink-900); flex-shrink: 0;
+    }
+    .ds-logo-mark::before, .ds-logo-mark::after {
+      content: ''; position: absolute; top: 6px;
+      width: 5px; height: 5px;
+      background: #fff; border: 1.5px solid var(--ink-900); border-radius: 999px;
+    }
+    .ds-logo-mark::before { left: 5px; }
+    .ds-logo-mark::after  { right: 5px; }
+    .ds-wordmark {
+      font-family: var(--font-display); font-weight: 700; font-size: 17px;
+      color: var(--ink-900); letter-spacing: -0.02em; text-decoration: none;
+    }
+    .ds-wordmark b { color: var(--grape-600); font-weight: 700; }
+    .ds-topbar-nav {
+      margin-left: auto; display: flex; align-items: center; gap: 20px;
+    }
+    .ds-nav-link {
+      font-family: var(--font-display); font-weight: 600; font-size: 13px;
+      color: var(--ink-500); text-decoration: none;
+      transition: color var(--dur-fast);
+    }
+    .ds-nav-link:hover { color: var(--ink-900); }
+
+    /* ─── Buttons ────────────────────────────────────────────────────────────── */
+    .ds-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-display); font-weight: 700; font-size: 14px;
+      cursor: pointer; border: var(--border-w) solid var(--ink-900);
+      border-radius: var(--radius-md);
+      transition: transform var(--dur-fast) var(--ease-snap),
+                  box-shadow var(--dur-fast) var(--ease-snap),
+                  background-color var(--dur-fast);
+      white-space: nowrap; text-decoration: none;
+    }
+    .ds-btn-primary { background: var(--grape-600); color: #fff; padding: 10px 20px; box-shadow: var(--shadow-sticker); }
+    .ds-btn-primary:hover { background: var(--grape-700); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink-900); }
+    .ds-btn-primary:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink-900); }
+    .ds-btn-secondary { background: var(--white); color: var(--ink-900); padding: 10px 20px; box-shadow: var(--shadow-sticker); }
+    .ds-btn-secondary:hover { background: var(--paper-deep); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink-900); }
+    .ds-btn-secondary:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink-900); }
+    .ds-btn-sm { font-size: 12px; padding: 7px 14px; }
+    .ds-btn-lg { font-size: 16px; padding: 14px 28px; }
+
+    /* ─── Badge ──────────────────────────────────────────────────────────────── */
+    .ds-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-pixel); font-size: 10px; letter-spacing: .08em;
+      text-transform: uppercase; padding: 4px 8px 3px;
+      border: var(--border-w) solid var(--ink-900);
+      border-radius: var(--radius-sm);
+      background: var(--white); color: var(--ink-900); line-height: 1; white-space: nowrap;
+    }
+    .ds-badge-lime { background: var(--lime); }
+    .ds-badge-magenta { background: var(--magenta); color: #fff; }
+    .ds-badge-cyan { background: var(--cyan-100); }
+
+    /* ─── Code block ─────────────────────────────────────────────────────────── */
+    .ds-codeblock {
+      background: var(--ink-900); border: var(--border-w) solid var(--ink-900);
+      border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sticker);
+    }
+    .ds-codeblock-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 12px; background: #1e1e26;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .ds-codeblock-dots { display: flex; gap: 5px; }
+    .ds-codeblock-dot { width: 10px; height: 10px; border-radius: 999px; }
+    .ds-codeblock-dot:nth-child(1) { background: var(--danger); }
+    .ds-codeblock-dot:nth-child(2) { background: var(--amber); }
+    .ds-codeblock-dot:nth-child(3) { background: var(--lime); }
+    .ds-codeblock-filename {
+      font-family: var(--font-pixel); font-size: 9px;
+      letter-spacing: .08em; color: rgba(251,243,224,.4); margin-left: 6px;
+    }
+    .ds-codeblock-copy {
+      margin-left: auto; font-family: var(--font-pixel); font-size: 9px;
+      letter-spacing: .08em; color: rgba(251,243,224,.35);
+      background: transparent; border: 1px solid rgba(251,243,224,.15);
+      border-radius: 3px; padding: 2px 7px; cursor: pointer;
+      transition: color var(--dur-fast), border-color var(--dur-fast);
+    }
+    .ds-codeblock-copy:hover { color: var(--paper); border-color: rgba(251,243,224,.4); }
+    .ds-codeblock-pre {
+      margin: 0; padding: 14px 16px;
+      font-family: var(--font-mono); font-size: 12px;
+      color: var(--paper); overflow-x: auto; white-space: pre; line-height: 1.6;
+    }
+    .kw  { color: #c792ea; }
+    .str { color: #c3e88d; }
+    .fn  { color: #82aaff; }
+    .cm  { color: #546e7a; font-style: italic; }
+    .val { color: #f78c6c; }
+
+    /* ─── Feature cards ──────────────────────────────────────────────────────── */
+    .ds-feat-card {
+      background: var(--white);
+      border: var(--border-w) solid var(--ink-900);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sticker);
+      transition: transform var(--dur-base) var(--ease-snap), box-shadow var(--dur-base) var(--ease-snap);
+    }
+    .ds-feat-card:hover {
+      transform: translate(-2px,-2px);
+      box-shadow: var(--shadow-pop-lg);
+    }
+    .feat-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      border: 2px solid var(--ink-900); font-size: 20px;
+      margin-bottom: 12px; box-shadow: var(--shadow-sticker);
+    }
+
+    /* ─── Pip / mascot ───────────────────────────────────────────────────────── */
+    @keyframes pip-bob {
+      0%,100% { transform: translateY(0) rotate(-1deg); }
+      50%      { transform: translateY(-6px) rotate(1deg); }
+    }
+    @keyframes pip-pop {
+      from { transform: translateY(20px) scale(.7); opacity: 0; }
+      to   { transform: none; opacity: 1; }
+    }
+    @keyframes pip-blink {
+      0%,92%,100% { transform: scaleY(1); }
+      96%         { transform: scaleY(.1); }
+    }
+    @keyframes pip-antenna {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%     { transform: scale(1.35); opacity: .7; }
+    }
+    .pip-wrap {
+      display: inline-flex; align-items: flex-end; gap: 14px;
+      font-family: var(--font-body);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .pip-wrap { animation: pip-pop var(--dur-slow) var(--ease-snap) forwards; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pip-wrap, .pip-body, .pip-eye, .pip-antenna-dot { animation: none !important; }
+    }
+    .pip { position: relative; flex: none; }
+    .pip-antenna {
+      position: absolute; left: 50%; top: -16px;
+      width: 3px; height: 16px; background: var(--ink-900);
+      transform: translateX(-50%); border-radius: 3px;
+    }
+    .pip-antenna-dot {
+      position: absolute; left: 50%; top: -22px;
+      width: 11px; height: 11px; transform: translateX(-50%);
+      background: var(--magenta); border: 2px solid var(--ink-900); border-radius: 999px;
+      animation: pip-antenna 1.8s var(--ease-out) infinite;
+    }
+    .pip-body {
+      background: var(--paper); border: 3px solid var(--ink-900);
+      border-radius: 14px; box-shadow: var(--shadow-pop);
+      position: relative; display: flex; align-items: center; justify-content: center;
+      animation: pip-bob 3.2s var(--ease-out) infinite;
+    }
+    .pip-screen {
+      position: absolute; inset: 6px; border-radius: 8px;
+      background:
+        repeating-linear-gradient(180deg, rgba(31,200,214,.10) 0 2px, transparent 2px 4px),
+        var(--cyan-100);
+      border: 2px solid var(--ink-900);
+      display: flex; align-items: center; justify-content: center; gap: 14%;
+    }
+    .pip-eye {
+      width: 22%; height: 30%; background: #fff;
+      border: 2px solid var(--ink-900); border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      animation: pip-blink 4.5s linear infinite;
+    }
+    .pip-pupil { width: 46%; height: 46%; background: var(--ink-900); border-radius: 999px; }
+    .pip-mouth {
+      position: absolute; bottom: 16%; left: 50%; transform: translateX(-50%);
+      width: 30%; height: 12%; border: 2px solid var(--ink-900);
+      border-top: none; border-radius: 0 0 999px 999px;
+    }
+    .pip-bubble {
+      position: relative; max-width: 280px;
+      background: var(--white); border: var(--border-w) solid var(--ink-900);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-sticker);
+      padding: 12px 14px; margin-bottom: 8px;
+    }
+    .pip-bubble-eyebrow {
+      font-family: var(--font-pixel); font-size: 9px; letter-spacing: .08em;
+      color: var(--magenta); text-transform: uppercase; display: block; margin-bottom: 3px;
+    }
+    .pip-bubble-text { font-size: 13px; color: var(--ink-900); line-height: 1.4; }
+    .pip-bubble::before, .pip-bubble::after {
+      content: ''; position: absolute; bottom: -11px;
+      width: 0; height: 0; right: 26px;
+      border-left: 11px solid transparent; border-right: 11px solid transparent;
+    }
+    .pip-bubble::before { border-top: 11px solid var(--ink-900); }
+    .pip-bubble::after  { border-top: 11px solid var(--white); bottom: -7px; }
+
+    /* ─── Layout helpers ─────────────────────────────────────────────────────── */
+    .section {
+      padding: 72px 24px;
+    }
+    .section-dark {
+      background: var(--ink-900); color: var(--white);
+      padding: 72px 24px;
+    }
+    .inner {
+      max-width: 960px; margin: 0 auto;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    @media (max-width: 768px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .feat-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 520px) {
+      .feat-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Step card ──────────────────────────────────────────────────────────── */
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 999px;
+      background: var(--grape-600); color: #fff;
+      font-family: var(--font-display); font-weight: 700; font-size: 16px;
+      border: 2px solid rgba(255,255,255,.25); margin-bottom: 16px;
+    }
+    .step-title {
+      font-family: var(--font-display); font-weight: 700; font-size: 18px;
+      color: var(--white); margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 14px; color: rgba(251,243,224,.65); line-height: 1.5;
+    }
+
+    /* ─── Footer ─────────────────────────────────────────────────────────────── */
+    footer {
+      background: var(--white);
+      border-top: 2px solid var(--ink-900);
+      padding: 40px 24px;
+    }
+    .footer-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 32px; flex-wrap: wrap;
+    }
+    .footer-copy {
+      font-size: 13px; color: var(--ink-300); margin-top: 8px;
+    }
+    .footer-links {
+      display: flex; gap: 20px; align-items: center;
+    }
+    .footer-link {
+      font-family: var(--font-display); font-weight: 600; font-size: 13px;
+      color: var(--ink-500); text-decoration: none;
+    }
+    .footer-link:hover { color: var(--ink-900); }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Nav ──────────────────────────────────────────────────────────────── -->
+  <header class="ds-topbar">
+    <div class="ds-logo-mark"></div>
+    <a href="/" class="ds-wordmark">Open<b>Feedback</b></a>
+    <nav class="ds-topbar-nav">
+      <a href="https://github.com/openfeedback/openfeedback" target="_blank" rel="noopener noreferrer" class="ds-nav-link">GitHub</a>
+      <a href="https://dashboard.openfeedback.dev/new" class="ds-btn ds-btn-primary ds-btn-sm">Get started →</a>
+    </nav>
+  </header>
+
+  <!-- ─── Hero ─────────────────────────────────────────────────────────────── -->
+  <section class="section" style="padding-top: 80px; padding-bottom: 80px; background: var(--paper); background-image: var(--dotgrid); background-size: var(--dotgrid-size);">
+    <div class="inner">
+      <div class="hero-grid">
+        <!-- Left: copy -->
+        <div>
+          <span class="ds-badge ds-badge-lime" style="margin-bottom: 20px; display: inline-flex;">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="margin-right:2px"><circle cx="5" cy="5" r="4" fill="#16161d"/></svg>
+            OPEN SOURCE
+          </span>
+          <h1 style="font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 5vw, 52px); color: var(--ink-900); letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 20px;">
+            Feedback,<br>actually fast.
+          </h1>
+          <p style="font-size: 17px; color: var(--ink-500); line-height: 1.6; margin-bottom: 32px; max-width: 420px;">
+            Add a customizable feedback widget to any site in one snippet.
+            Responses land in Slack, Discord, or any webhook — no backend to run.
+          </p>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="https://dashboard.openfeedback.dev/new" class="ds-btn ds-btn-primary ds-btn-lg">
+              Get started free →
+            </a>
+            <a href="https://github.com/openfeedback/openfeedback" target="_blank" rel="noopener noreferrer" class="ds-btn ds-btn-secondary ds-btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: code block -->
+        <div>
+          <div class="ds-codeblock">
+            <div class="ds-codeblock-bar">
+              <div class="ds-codeblock-dots">
+                <div class="ds-codeblock-dot"></div>
+                <div class="ds-codeblock-dot"></div>
+                <div class="ds-codeblock-dot"></div>
+              </div>
+              <span class="ds-codeblock-filename">index.html</span>
+              <button class="ds-codeblock-copy" onclick="copySnippet(this)">COPY</button>
+            </div>
+            <pre class="ds-codeblock-pre" id="hero-snippet"><span class="cm">&lt;!-- Drop this before &lt;/body&gt; --&gt;</span>
+<span class="kw">&lt;script</span> <span class="fn">src</span>=<span class="str">"https://cdn.jsdelivr.net/npm/@openfeedback/core@1/dist/loader.js"</span><span class="kw">&gt;&lt;/script&gt;</span>
+<span class="kw">&lt;script&gt;</span>
+  <span class="fn">OpenFeedback</span>(<span class="str">'init'</span>, {
+    <span class="fn">projectId</span>: <span class="str">'proj_abc123'</span>
+  })
+<span class="kw">&lt;/script&gt;</span></pre>
+          </div>
+          <p style="font-family: var(--font-pixel); font-size: 9px; letter-spacing: .08em; color: var(--ink-300); text-transform: uppercase; margin-top: 10px;">
+            That's it. Seriously.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Steps ─────────────────────────────────────────────────────────────── -->
+  <section class="section-dark">
+    <div class="inner">
+      <h2 style="font-family: var(--font-display); font-weight: 700; font-size: 28px; color: var(--white); letter-spacing: -0.02em; text-align: center; margin-bottom: 48px;">
+        Up and running in three steps
+      </h2>
+      <div class="steps-grid">
+        <div>
+          <div class="step-num">1</div>
+          <div class="step-title">Create a project</div>
+          <div class="step-desc">
+            Set a webhook URL (Slack, Discord, or custom), pick a form template or describe what you want to collect — Pip builds it for you.
+          </div>
+        </div>
+        <div>
+          <div class="step-num">2</div>
+          <div class="step-title">Copy the snippet</div>
+          <div class="step-desc">
+            You get a two-line install snippet and your project ID. No API keys to manage, no backend to deploy.
+          </div>
+        </div>
+        <div>
+          <div class="step-num">3</div>
+          <div class="step-title">Ship it</div>
+          <div class="step-desc">
+            Drop the snippet before <code style="font-family: var(--font-mono); font-size: 12px; color: var(--cyan);">&lt;/body&gt;</code> and you're done. Feedback arrives in your channel within seconds.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Features ─────────────────────────────────────────────────────────── -->
+  <section class="section">
+    <div class="inner">
+      <h2 style="font-family: var(--font-display); font-weight: 700; font-size: 28px; color: var(--ink-900); letter-spacing: -0.02em; text-align: center; margin-bottom: 12px;">
+        Everything you need, nothing you don't
+      </h2>
+      <p style="text-align: center; color: var(--ink-500); font-size: 16px; margin-bottom: 48px;">
+        Built for developers who want results, not infrastructure.
+      </p>
+      <div class="feat-grid">
+        <div class="ds-feat-card">
+          <div class="feat-icon" style="background: var(--lime-100);">⚡</div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); margin-bottom: 8px;">Zero backend</h3>
+          <p style="font-size: 14px; color: var(--ink-500); line-height: 1.5;">No server to run, no database to manage. The hosted relay handles delivery so you don't have to.</p>
+        </div>
+        <div class="ds-feat-card">
+          <div class="feat-icon" style="background: var(--grape-100);">🎨</div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); margin-bottom: 8px;">AI-designed theme</h3>
+          <p style="font-size: 14px; color: var(--ink-500); line-height: 1.5;">Enter your site URL and Pip analyses your brand colours and tone, then proposes a matching widget theme.</p>
+        </div>
+        <div class="ds-feat-card">
+          <div class="feat-icon" style="background: var(--cyan-100);">📋</div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); margin-bottom: 8px;">Form templates</h3>
+          <p style="font-size: 14px; color: var(--ink-500); line-height: 1.5;">NPS, CSAT, bug report, or describe it in plain text — Pip generates the fields automatically.</p>
+        </div>
+        <div class="ds-feat-card">
+          <div class="feat-icon" style="background: var(--lime-100);">📩</div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); margin-bottom: 8px;">Any destination</h3>
+          <p style="font-size: 14px; color: var(--ink-500); line-height: 1.5;">Slack, Discord, Linear, or any HTTP webhook. Feedback lands where your team already works.</p>
+        </div>
+        <div class="ds-feat-card">
+          <div class="feat-icon" style="background: var(--magenta-100);">🔒</div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); margin-bottom: 8px;">No data stored</h3>
+          <p style="font-size: 14px; color: var(--ink-500); line-height: 1.5;">Feedback payloads are forwarded immediately and never written to a database. What your users say stays between you.</p>
+        </div>
+        <div class="ds-feat-card">
+          <div class="feat-icon" style="background: var(--amber-100);">🚀</div>
+          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); margin-bottom: 8px;">Open source</h3>
+          <p style="font-size: 14px; color: var(--ink-500); line-height: 1.5;">Self-host the relay on your own infra, customise the widget, or just audit the code. MIT licensed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Footer / Pip CTA ─────────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <!-- Pip with speech bubble -->
+      <div class="pip-wrap">
+        <div>
+          <div class="pip-bubble">
+            <span class="pip-bubble-eyebrow">pip says</span>
+            <p class="pip-bubble-text">You're still reading?<br>Just ship it already! ✨</p>
+          </div>
+          <a href="https://dashboard.openfeedback.dev/new" class="ds-btn ds-btn-primary ds-btn-lg" style="display: inline-flex;">
+            Create a project →
+          </a>
+        </div>
+        <div class="pip" style="padding-top: 22px;">
+          <div class="pip-antenna"></div>
+          <div class="pip-antenna-dot"></div>
+          <div class="pip-body" style="width: 80px; height: 80px;">
+            <div class="pip-screen">
+              <div class="pip-eye"><div class="pip-pupil"></div></div>
+              <div class="pip-eye"><div class="pip-pupil"></div></div>
+              <div class="pip-mouth"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: links + wordmark -->
+      <div style="text-align: right;">
+        <div style="display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-bottom: 12px;">
+          <div class="ds-logo-mark"></div>
+          <span class="ds-wordmark">Open<b>Feedback</b></span>
+        </div>
+        <div class="footer-links" style="justify-content: flex-end; margin-bottom: 8px;">
+          <a href="https://github.com/openfeedback/openfeedback" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+          <a href="https://dashboard.openfeedback.dev" class="footer-link">Dashboard</a>
+          <a href="https://github.com/openfeedback/openfeedback/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="footer-link">MIT License</a>
+        </div>
+        <p class="footer-copy">© 2025 OpenFeedback. Open source forever.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function copySnippet(btn) {
+      var pre = btn.closest('.ds-codeblock').querySelector('.ds-codeblock-pre')
+      var text = pre.innerText
+      navigator.clipboard.writeText(text).then(function() {
+        var orig = btn.textContent
+        btn.textContent = 'COPIED!'
+        setTimeout(function() { btn.textContent = orig }, 1800)
+      })
+    }
+  </script>
+</body>
+</html>

@@ -15,7 +15,7 @@ import (
 	domain "openfeedback/internal/feedback"
 	"openfeedback/internal/httputil"
 	"openfeedback/internal/sink"
-	"openfeedback/internal/store"
+	appstore "openfeedback/internal/store"
 )
 
 const (
@@ -41,12 +41,13 @@ var allowedMIME = map[string]struct{}{
 // Handler serves POST /v1/feedback. It depends on the consumer-side Sink and
 // BlobStore interfaces, never on concrete implementations.
 type Handler struct {
-	sink  sink.Sink
-	store store.BlobStore
+	sink         sink.Sink
+	store        appstore.BlobStore
+	projectStore appstore.ProjectStore
 }
 
-func NewHandler(s sink.Sink, st store.BlobStore) *Handler {
-	return &Handler{sink: s, store: st}
+func NewHandler(s sink.Sink, st appstore.BlobStore, ps appstore.ProjectStore) *Handler {
+	return &Handler{sink: s, store: st, projectStore: ps}
 }
 
 type response struct {
@@ -69,20 +70,54 @@ func (h *Handler) Submit(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	title := strings.TrimSpace(r.FormValue("title"))
-	if title == "" || len(title) > maxTitleLen {
-		httputil.WriteError(w, http.StatusUnprocessableEntity, "title is required and must be 1-255 characters")
-		return
+	ctx := r.Context()
+	// Accept project ID from the path (/v1/projects/{id}/feedback) or form body.
+	projectID := r.PathValue("id")
+	if projectID == "" {
+		projectID = strings.TrimSpace(r.FormValue("project_id"))
 	}
 
-	description := r.FormValue("description")
-	if strings.TrimSpace(description) == "" {
-		httputil.WriteError(w, http.StatusUnprocessableEntity, "description is required")
-		return
+	// Resolve which sink to use: per-project webhook (new) or the global sink (legacy).
+	activeSink := h.sink
+	if projectID != "" {
+		proj, err := h.projectStore.GetProject(ctx, projectID)
+		if errors.Is(err, appstore.ErrProjectNotFound) {
+			httputil.WriteError(w, http.StatusNotFound, "project not found")
+			return
+		}
+		if err != nil {
+			slog.Default().Error("failed to look up project", slog.String("project_id", projectID), slog.String("error", err.Error()))
+			httputil.WriteError(w, http.StatusInternalServerError, "internal server error")
+			return
+		}
+		activeSink = sink.NewWebhookSink(proj.WebhookURL)
 	}
-	if len(description) > maxDescriptionLen {
-		httputil.WriteError(w, http.StatusUnprocessableEntity, "description exceeds 10000 characters")
-		return
+
+	// Parse dynamic form_data (optional — present when project has a FormSchema).
+	var formData map[string]any
+	if raw := r.FormValue("form_data"); strings.TrimSpace(raw) != "" {
+		if err := json.Unmarshal([]byte(raw), &formData); err != nil {
+			httputil.WriteError(w, http.StatusUnprocessableEntity, "invalid form_data JSON")
+			return
+		}
+	}
+
+	// Validate title + description (required in legacy mode; optional when form_data is present).
+	title := strings.TrimSpace(r.FormValue("title"))
+	description := r.FormValue("description")
+	if formData == nil {
+		if title == "" || len(title) > maxTitleLen {
+			httputil.WriteError(w, http.StatusUnprocessableEntity, "title is required and must be 1-255 characters")
+			return
+		}
+		if strings.TrimSpace(description) == "" {
+			httputil.WriteError(w, http.StatusUnprocessableEntity, "description is required")
+			return
+		}
+		if len(description) > maxDescriptionLen {
+			httputil.WriteError(w, http.StatusUnprocessableEntity, "description exceeds 10000 characters")
+			return
+		}
 	}
 
 	userName := r.FormValue("user_name")
@@ -98,9 +133,8 @@ func (h *Handler) Submit(w http.ResponseWriter, r *http.Request) {
 
 	var env domain.Environment
 	if raw := r.FormValue("environment"); strings.TrimSpace(raw) != "" {
-		dec := json.NewDecoder(strings.NewReader(raw))
-		if err := dec.Decode(&env); err != nil {
-			httputil.WriteError(w, http.StatusUnprocessableEntity, "Invalid environment payload: "+err.Error())
+		if err := json.NewDecoder(strings.NewReader(raw)).Decode(&env); err != nil {
+			httputil.WriteError(w, http.StatusUnprocessableEntity, "invalid environment payload: "+err.Error())
 			return
 		}
 	}
@@ -118,7 +152,6 @@ func (h *Handler) Submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := r.Context()
 	urls := make([]string, 0, len(screenshots))
 	for i := range screenshots {
 		url, err := h.store.Save(ctx, screenshots[i].Filename, screenshots[i].ContentType, screenshots[i].Data)
@@ -144,18 +177,27 @@ func (h *Handler) Submit(w http.ResponseWriter, r *http.Request) {
 		ID:          id,
 		Title:       title,
 		Description: strings.TrimSpace(description),
+		FormData:    formData,
 		UserName:    userName,
 		UserEmail:   userEmail,
 		Environment: env,
 		Screenshots: screenshots,
 	}
 
-	if err := h.sink.Send(ctx, fb); err != nil {
+	if err := activeSink.Send(ctx, fb); err != nil {
+		// Delivery failure is non-fatal: log and continue so the widget still
+		// shows a success to the user. The feedback ID is returned for tracing.
 		slog.Default().Error("failed to deliver feedback to sink",
 			slog.String("id", id),
 			slog.String("error", err.Error()))
-		httputil.WriteError(w, http.StatusBadGateway, "failed to deliver feedback to upstream service")
-		return
+	}
+
+	if projectID != "" {
+		if err := h.projectStore.IncrementFeedbackCount(ctx, projectID); err != nil {
+			slog.Default().Warn("failed to increment feedback count",
+				slog.String("project_id", projectID),
+				slog.String("error", err.Error()))
+		}
 	}
 
 	httputil.WriteJSON(w, http.StatusOK, response{ID: id, Screenshots: urls})

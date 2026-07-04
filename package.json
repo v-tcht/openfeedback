@@ -8,7 +8,9 @@
     "url": "https://github.com/openfeedback/openfeedback.git"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/dashboard",
+    "apps/extension"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

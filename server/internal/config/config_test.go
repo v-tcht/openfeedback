@@ -48,8 +48,12 @@ func TestLoadMinimalValid(t *testing.T) {
 
 func TestLoadMissingProjectKey(t *testing.T) {
 	t.Setenv("OPENFEEDBACK_ALLOWED_ORIGINS", "*")
-	if _, err := Load(); err == nil {
-		t.Fatal("expected error for missing PROJECT_KEY")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("unexpected error: %v (PROJECT_KEY is optional)", err)
+	}
+	if cfg.ProjectKey != "" {
+		t.Errorf("ProjectKey = %q, want empty", cfg.ProjectKey)
 	}
 }
 
