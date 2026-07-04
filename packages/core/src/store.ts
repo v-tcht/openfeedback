@@ -17,6 +17,7 @@ interface State {
   isOpen: boolean
   status: FeedbackStatus
   draft: FeedbackDraft
+  formValues: Record<string, unknown> // dynamic field values when FormSchema is active
   screenshots: FeedbackScreenshot[]
   // Snapshot of environment + identity, captured once when the form opens so the
   // preview stays stable and submit sends the same values the user reviewed.
@@ -49,6 +50,7 @@ export class FeedbackStore {
     isOpen: false,
     status: 'idle',
     draft: { ...EMPTY_DRAFT },
+    formValues: {},
     screenshots: [],
     environment: null,
     identity: null,
@@ -101,12 +103,16 @@ export class FeedbackStore {
       isOpen: false,
       status: 'idle',
       draft: { ...EMPTY_DRAFT },
+      formValues: {},
       screenshots: [],
       environment: null,
       identity: null,
       errorMessage: null,
     })
   }
+
+  setFormValue = (fieldId: string, value: unknown) =>
+    this.set({ formValues: { ...this.state.formValues, [fieldId]: value } })
 
   setDraft = (patch: Partial<FeedbackDraft>) =>
     this.set({ draft: { ...this.state.draft, ...patch } })

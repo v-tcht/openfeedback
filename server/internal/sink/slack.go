@@ -80,9 +80,18 @@ func (s *SlackSink) Send(ctx context.Context, fb Feedback) error {
 }
 
 func buildBlocks(fb Feedback) []slackBlock {
-	blocks := []slackBlock{
-		header(escapeSlack(fb.Title)),
-		section(escapeSlack(fb.Description)),
+	title := fb.Title
+	if title == "" && len(fb.FormData) > 0 {
+		title = "New Feedback"
+	}
+	blocks := []slackBlock{header(escapeSlack(title))}
+
+	if len(fb.FormData) > 0 {
+		if b := formatFormDataBlock(fb.FormData); b != "" {
+			blocks = append(blocks, section(b))
+		}
+	} else if fb.Description != "" {
+		blocks = append(blocks, section(escapeSlack(fb.Description)))
 	}
 
 	if userBlock := formatUserBlock(fb.UserName, fb.UserEmail); userBlock != "" {
@@ -97,6 +106,22 @@ func buildBlocks(fb Feedback) []slackBlock {
 	blocks = append(blocks, section("_id: `"+fb.ID+"`_"))
 
 	return blocks
+}
+
+func formatFormDataBlock(data map[string]any) string {
+	if len(data) == 0 {
+		return ""
+	}
+	keys := make([]string, 0, len(data))
+	for k := range data {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	lines := make([]string, 0, len(data))
+	for _, k := range keys {
+		lines = append(lines, fmt.Sprintf("• *%s:* %v", escapeSlack(k), escapeSlack(fmt.Sprintf("%v", data[k]))))
+	}
+	return strings.Join(lines, "\n")
 }
 
 func formatUserBlock(name, email string) string {
@@ -197,11 +222,12 @@ func escapeSlack(s string) string {
 }
 
 func truncate(s string, max int) string {
-	if len(s) <= max {
+	r := []rune(s)
+	if len(r) <= max {
 		return s
 	}
 	if max <= 1 {
-		return s[:max]
+		return string(r[:max])
 	}
-	return s[:max-1] + "…"
+	return string(r[:max-1]) + "…"
 }

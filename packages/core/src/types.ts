@@ -5,11 +5,72 @@
  * the composite canvas; may draw onto it synchronously or asynchronously. */
 export type CaptureProvider = (ctx: { canvas: HTMLCanvasElement }) => void | Promise<void>
 
+// ---------------------------------------------------------------------------
+// Form schema — dynamic form fields configured per project
+// ---------------------------------------------------------------------------
+
+export type FormFieldType = 'text' | 'textarea' | 'rating' | 'nps' | 'select' | 'boolean'
+
+export interface FormField {
+  id: string
+  type: FormFieldType
+  label: string
+  required?: boolean
+  options?: string[] // for 'select'
+  min?: number       // for 'rating' / 'nps'
+  max?: number
+}
+
+export interface FormSchema {
+  title: string        // widget modal header, e.g. "How are we doing?"
+  fields: FormField[]
+  submitText?: string  // default: "Send"
+}
+
+// ---------------------------------------------------------------------------
+// Page rules — controls which URLs the widget appears on
+// ---------------------------------------------------------------------------
+
+export interface PageRules {
+  mode: 'all' | 'include' | 'exclude'
+  patterns: string[]
+}
+
+// ---------------------------------------------------------------------------
+// Visual theme — drives CSS variables on the widget
+// ---------------------------------------------------------------------------
+
+export interface WidgetTheme {
+  primaryColor?: string                                          // hex, e.g. "#4f46e5"
+  buttonText?: string                                            // e.g. "Share thoughts"
+  position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
+  shape?: 'pill' | 'square' | 'circle'
+}
+
+// ---------------------------------------------------------------------------
+// Main config
+// ---------------------------------------------------------------------------
+
 export interface OpenFeedbackConfig {
+  // --- SaaS mode (new) ---
+  /** Hosted project ID from openfeedback.dev dashboard. When set, endpoint/projectKey are not needed. */
+  projectId?: string
+  /** Override the relay base URL (default: https://relay.openfeedback.dev). Useful for local dev. */
+  relayUrl?: string
+
+  // --- Self-hosted mode (legacy) ---
   /** Base URL of the feedback backend, e.g. https://feedback.myshop.com */
-  endpoint: string
+  endpoint?: string
   /** Publishable project key (pk_...). Sent as the X-Project-Key header. */
-  projectKey: string
+  projectKey?: string
+
+  // --- Shared options ---
+  /** Visual theme for the launcher button and modal accent. */
+  theme?: WidgetTheme
+  /** Dynamic form definition. Fetched from relay when projectId is set. */
+  formSchema?: FormSchema
+  /** Page targeting rules. Fetched from relay when projectId is set. */
+  pageRules?: PageRules
   /** Pre-fill the reporter identity. */
   user?: { name?: string; email?: string }
   /** Optional build markers attached to every report. */
@@ -83,10 +144,16 @@ export interface LogEntry {
 }
 
 export interface FeedbackSubmitArgs {
-  endpoint: string
-  projectKey: string
-  title: string
-  description: string
+  // SaaS mode: use projectId + relay endpoint
+  projectId?: string
+  relayUrl?: string
+  // Legacy mode: use endpoint + projectKey
+  endpoint?: string
+  projectKey?: string
+  // Form payload — either classic title/description or dynamic formData
+  title?: string
+  description?: string
+  formData?: Record<string, unknown>
   userName?: string
   userEmail?: string
   environment: FeedbackEnvironment

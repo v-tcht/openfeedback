@@ -1,0 +1,200 @@
+{
+  "proj_12b073d55a68a472": {
+    "ID": "proj_12b073d55a68a472",
+    "Name": "My Project",
+    "SecretHash": "$2a$10$Ixr.4MInIiR/GQnpxpT4s.5DmxZa69evkEfXoKFb3.IA.vv3VjG7K",
+    "WebhookURL": "d",
+    "Theme": {
+      "primaryColor": "#4f46e5",
+      "buttonText": "Feedback",
+      "position": "bottom-left",
+      "shape": "pill"
+    },
+    "FormSchema": {
+      "title": "How was your experience?",
+      "fields": [
+        {
+          "id": "rating",
+          "type": "rating",
+          "label": "Rating",
+          "required": true,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "id": "comment",
+          "type": "textarea",
+          "label": "Anything to add?",
+          "required": false
+        }
+      ]
+    },
+    "PageRules": {
+      "mode": "all",
+      "patterns": []
+    },
+    "Enabled": true,
+    "FeedbackCount": 1,
+    "CreatedAt": "0001-01-01T00:00:00Z"
+  },
+  "proj_28b7ac772bb23f1e": {
+    "ID": "proj_28b7ac772bb23f1e",
+    "Name": "My Project",
+    "SecretHash": "$2a$10$jVK/HMRBwJHC4DT2pUcJYOfHi7H3t.OWdRBD3fa3lUvEVLvEAjs4G",
+    "WebhookURL": "d",
+    "Theme": {
+      "primaryColor": "#a30047",
+      "buttonText": "Condividi opinioni",
+      "position": "bottom-right",
+      "shape": "square"
+    },
+    "FormSchema": {
+      "title": "How likely are you to recommend us?",
+      "fields": [
+        {
+          "id": "score",
+          "type": "nps",
+          "label": "Score",
+          "required": true,
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "reason",
+          "type": "textarea",
+          "label": "What's the main reason for your score?",
+          "required": false
+        }
+      ]
+    },
+    "PageRules": null,
+    "Enabled": null,
+    "FeedbackCount": 0,
+    "CreatedAt": "0001-01-01T00:00:00Z"
+  },
+  "proj_6892ad829de2c1c1": {
+    "ID": "proj_6892ad829de2c1c1",
+    "Name": "My Project",
+    "SecretHash": "$2a$10$JY1MxzGY5l4DcXpI/qH3QetR1krt6EoDLd1VigUBMCojxLMsdUBmi",
+    "WebhookURL": "https://hooks.slack.com/services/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",
+    "Theme": {
+      "primaryColor": "#c624c1",
+      "buttonText": "Share Insights",
+      "position": "bottom-right",
+      "shape": "circle"
+    },
+    "FormSchema": {
+      "title": "Report a bug",
+      "fields": [
+        {
+          "id": "summary",
+          "type": "text",
+          "label": "Summary",
+          "required": true
+        },
+        {
+          "id": "steps",
+          "type": "textarea",
+          "label": "Steps to reproduce",
+          "required": true
+        },
+        {
+          "id": "expected",
+          "type": "textarea",
+          "label": "Expected behaviour",
+          "required": false
+        },
+        {
+          "id": "actual",
+          "type": "textarea",
+          "label": "Actual behaviour",
+          "required": false
+        }
+      ]
+    },
+    "PageRules": null,
+    "Enabled": true,
+    "FeedbackCount": 0,
+    "CreatedAt": "0001-01-01T00:00:00Z"
+  },
+  "proj_6ce30af8a042a13e": {
+    "ID": "proj_6ce30af8a042a13e",
+    "Name": "My Project",
+    "SecretHash": "$2a$10$Hs9EvEOtC9GDJMMh/xnUdODo3V84N.A5kisblzQGDKAH8kj3eAeXO",
+    "WebhookURL": "d",
+    "Theme": {
+      "primaryColor": "#ff0080",
+      "buttonText": "Share Your Voice",
+      "position": "bottom-left",
+      "shape": "pill"
+    },
+    "FormSchema": {
+      "title": "How was your experience?",
+      "fields": [
+        {
+          "id": "rating",
+          "type": "rating",
+          "label": "Rating",
+          "required": true,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "id": "comment",
+          "type": "textarea",
+          "label": "Anything to add?",
+          "required": false
+        }
+      ]
+    },
+    "PageRules": null,
+    "Enabled": null,
+    "FeedbackCount": 1,
+    "CreatedAt": "0001-01-01T00:00:00Z"
+  },
+  "proj_f2ae550c0ea5d68a": {
+    "ID": "proj_f2ae550c0ea5d68a",
+    "Name": "My Project",
+    "SecretHash": "$2a$10$zQHalE8RY6dwnxvrAwP.se534O3xpPC9Aq7fLMXG7wlbYujTeA5/2",
+    "WebhookURL": "d",
+    "Theme": {
+      "primaryColor": "#a30057",
+      "buttonText": "Bug report",
+      "position": "top-left",
+      "shape": "square"
+    },
+    "FormSchema": {
+      "title": "Report a bug",
+      "fields": [
+        {
+          "id": "summary",
+          "type": "text",
+          "label": "Summary",
+          "required": true
+        },
+        {
+          "id": "steps",
+          "type": "textarea",
+          "label": "Steps to reproduce",
+          "required": true
+        },
+        {
+          "id": "expected",
+          "type": "textarea",
+          "label": "Expected behaviour",
+          "required": false
+        },
+        {
+          "id": "actual",
+          "type": "textarea",
+          "label": "Actual behaviour",
+          "required": false
+        }
+      ]
+    },
+    "PageRules": null,
+    "Enabled": null,
+    "FeedbackCount": 1,
+    "CreatedAt": "0001-01-01T00:00:00Z"
+  }
+}
