@@ -22,9 +22,9 @@ const (
 	maxTitleLen        = 255
 	maxUserFieldLen    = 255
 	maxDescriptionLen  = 10000
-	maxScreenshotMB    = 10
+	maxScreenshotMB    = 5
 	maxScreenshotSz    = maxScreenshotMB * 1024 * 1024
-	maxScreenshotCount = 10
+	maxScreenshotCount = 3
 	// Request body is bounded to the worst-case screenshot payload plus a small
 	// margin for form fields and multipart framing, rather than a flat large cap.
 	maxRequestBodySz = maxScreenshotCount*maxScreenshotSz + 4<<20

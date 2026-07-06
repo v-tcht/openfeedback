@@ -3,51 +3,52 @@
 Lightweight, self-hostable in-app feedback widget and relay server.
 Collects user feedback (text + screenshots) and forwards it to Slack, Discord, or any webhook.
 
+## Packages
+
+| Package | Registry | Install |
+|---------|----------|---------|
+| `openfeedback` | pub.dev | `flutter pub add openfeedback` |
+| `@openfeedback/core` | npm | `npm i @openfeedback/core` (coming soon) |
+| `@openfeedback/react` | npm | `npm i @openfeedback/react` (coming soon) |
+
 ## Quick start
 
 ```bash
-cp .env.example .env   # edit with your webhook URL
-make build
-make docker-up         # or: cd server && ./openfeedback
+cp .env.example .env   # set OPENFEEDBACK_PROJECT_KEY and optionally SLACK_WEBHOOK_URL
+make deploy            # deploys to Cloud Run (requires gcloud CLI)
 ```
 
-The relay starts on `http://localhost:8080`.
+## Flutter SDK
 
-## Widget installation
+```dart
+import 'package:openfeedback/openfeedback.dart';
 
-**Script tag:**
-
-```html
-<script>
-  (function (w, d, s, u) {
-    w.OpenFeedback = w.OpenFeedback || function () {
-      (w.OpenFeedback.q = w.OpenFeedback.q || []).push(arguments);
-    };
-    var f = d.createElement(s); f.async = true; f.type = 'module'; f.src = u;
-    d.head.appendChild(f);
-  })(window, document, 'script',
-    'https://cdn.jsdelivr.net/npm/@openfeedback/core@latest/dist/loader.js');
-
-  OpenFeedback('init', {
-    endpoint: 'https://feedback.example.com',
-    projectKey: 'your-project-key',
-  });
-</script>
+void main() {
+  runApp(
+    OpenFeedback(
+      config: OpenFeedbackConfig(
+        endpoint: 'https://your-relay.run.app',
+        projectKey: 'your-project-key',
+      ),
+      child: MyApp(),
+    ),
+  );
+}
 ```
 
-**npm:**
+The widget shows a floating feedback button. Tapping it opens a modal where users can submit a title, description, and optional screenshots. Device info is collected automatically.
+
+## Self-hosted deploy
 
 ```bash
-npm install @openfeedback/core
+# Deploy to Cloud Run (scales to zero, CPU boost on cold start)
+source .env && make deploy
 ```
 
-```ts
-import { createFeedbackWidget } from '@openfeedback/core'
+Or run locally:
 
-createFeedbackWidget({
-  endpoint: 'https://feedback.example.com',
-  projectKey: 'your-project-key',
-})
+```bash
+make dev-server   # relay on :8080
 ```
 
 ## Configuration
@@ -72,6 +73,7 @@ make lint              # go vet
 make dev-server        # run relay on :8080
 make dev-frontend      # watch-build the widget (packages/core)
 make dev-dashboard     # run dashboard on :3000
+make deploy            # deploy to Cloud Run
 make docker-up         # start everything via docker-compose
 make clean             # remove build artifacts
 ```
@@ -79,13 +81,53 @@ make clean             # remove build artifacts
 ## Project structure
 
 ```
-server/          Go relay server
+server/              Go relay server
 packages/
-  core/          Preact feedback widget (npm: @openfeedback/core)
-  react/         React wrapper (npm: @openfeedback/react)
+  flutter/           Flutter feedback widget (pub.dev: openfeedback)
+  core/              Preact feedback widget (npm: @openfeedback/core)
+  react/             React wrapper (npm: @openfeedback/react)
 apps/
-  dashboard/     Next.js admin dashboard
-  extension/     Chrome extension (MV3)
+  dashboard/         Next.js admin dashboard
+  extension/         Chrome extension (MV3)
+```
+
+## Releasing
+
+### Automated (CI)
+
+Push a semver tag to trigger the full release pipeline:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+This will:
+1. Build and push the Docker image to GHCR
+2. Publish the Flutter package to pub.dev
+3. Create a GitHub release with auto-generated notes
+
+### Manual
+
+**Deploy backend to Cloud Run:**
+
+```bash
+source .env && make deploy
+```
+
+**Publish Flutter package to pub.dev:**
+
+```bash
+cd packages/flutter
+dart pub publish
+```
+
+**Publish Docker image:**
+
+```bash
+cd server
+docker build -t ghcr.io/openfeedback/openfeedback:latest .
+docker push ghcr.io/openfeedback/openfeedback:latest
 ```
 
 ## License
