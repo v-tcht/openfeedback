@@ -20,6 +20,7 @@ type Feedback struct {
 	ID          string
 	Title       string
 	Description string
+	FormData    map[string]any // dynamic fields when a FormSchema is used
 	UserName    string
 	UserEmail   string
 	Environment feedback.Environment

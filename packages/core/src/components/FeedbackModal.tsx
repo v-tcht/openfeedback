@@ -40,7 +40,7 @@ export function FeedbackModal() {
       <div ref={panelRef} tabIndex={-1} class="of-panel">
         <div class="of-panel-head">
           <h2 id="of-modal-title" class="of-panel-title">
-            Send feedback
+            {store.config.formSchema?.title ?? 'Send feedback'}
           </h2>
           <button type="button" class="of-icon-btn" aria-label="Close" onClick={store.close}>
             <IconX />
