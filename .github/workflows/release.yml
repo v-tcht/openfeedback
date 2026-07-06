@@ -50,29 +50,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  # npm-publish:
-  #   name: npm packages
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: 20
-  #         cache: npm
-  #         registry-url: https://registry.npmjs.org
-  #
-  #     - run: npm ci
-  #     - run: npm run build --workspace=packages/core --workspace=packages/react
-  #
-  #     - run: npm publish --workspace=packages/core --provenance --access public
-  #       env:
-  #         NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
-  #
-  #     - run: npm publish --workspace=packages/react --provenance --access public
-  #       env:
-  #         NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
-
   dart-publish:
     name: Dart package
     runs-on: ubuntu-latest
