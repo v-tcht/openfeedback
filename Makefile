@@ -44,9 +44,6 @@ dev-frontend: # widget watcher (packages/core)
 dev-dashboard: # dashboard :3000
 	cd apps/dashboard && npm run dev
 
-dev-local-html: # test.html
-	python3 -m http.server 8081
-
 # ── Docker ────────────────────────────────────────────────────────────────────
 
 docker:
