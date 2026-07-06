@@ -20,6 +20,7 @@ type Config struct {
 	PublicURL       string
 	LogLevel        slog.Level
 	RateLimitPerMin int
+	DatabaseURL     string // Cloud SQL Postgres DSN; enables project management API
 }
 
 // Load reads configuration from the environment, applies defaults, and validates
@@ -30,13 +31,14 @@ func Load() (Config, error) {
 		ProjectKey:      getenv("PROJECT_KEY", ""),
 		SlackWebhookURL: getenv("SLACK_WEBHOOK_URL", ""),
 		MediaDir:        getenv("MEDIA_DIR", "./data/media"),
-	}
-
-	if cfg.ProjectKey == "" {
-		return Config{}, fmt.Errorf("%sPROJECT_KEY is required", envPrefix)
+		DatabaseURL:     getenv("DATABASE_URL", ""),
 	}
 
 	rawOrigins := getenv("ALLOWED_ORIGINS", "")
+	// Default to allowing all origins in dev/SaaS mode (no explicit key or DB configured).
+	if strings.TrimSpace(rawOrigins) == "" && (cfg.DatabaseURL != "" || cfg.ProjectKey == "") {
+		rawOrigins = "*"
+	}
 	if strings.TrimSpace(rawOrigins) == "" {
 		return Config{}, fmt.Errorf("%sALLOWED_ORIGINS is required (comma-separated, '*' for any)", envPrefix)
 	}
