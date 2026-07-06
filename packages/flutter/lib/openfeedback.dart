@@ -1,5 +1,3 @@
-library openfeedback;
-
 export 'src/client.dart' show OpenFeedbackClient, FeedbackResponse, ScreenshotAttachment, OpenFeedbackException;
 export 'src/environment.dart' show DeviceEnvironment;
 export 'src/feedback_button.dart' show OpenFeedbackButton;
