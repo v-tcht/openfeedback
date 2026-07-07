@@ -17,6 +17,15 @@ dist/
 # Examples
 examples/
 
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+pubspec.lock
+
 # Tools
 .cursor/
 .claude/
