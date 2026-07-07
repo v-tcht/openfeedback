@@ -8,8 +8,8 @@ Collects user feedback (text + screenshots) and forwards it to Slack, Discord, o
 | Package | Registry | Install |
 |---------|----------|---------|
 | `openfeedback` | pub.dev | `flutter pub add openfeedback` |
-| `@openfeedback/core` | npm | `npm i @openfeedback/core` (coming soon) |
-| `@openfeedback/react` | npm | `npm i @openfeedback/react` (coming soon) |
+| `@openfeedback/core` | npm | `npm i @openfeedback/core` (wip) |
+| `@openfeedback/react` | npm | `npm i @openfeedback/react` (wip) |
 
 ## Quick start
 
@@ -119,7 +119,7 @@ source .env && make deploy
 
 ```bash
 cd packages/flutter
-dart pub publish
+flutter pub publish
 ```
 
 **Publish Docker image:**
