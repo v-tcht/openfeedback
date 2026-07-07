@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'client.dart';
 import 'feedback_modal.dart';
+import 'form_schema.dart';
+import 'openfeedback_widget.dart' show ButtonShape;
 
 class OpenFeedbackButton extends StatelessWidget {
   final OpenFeedbackClient client;
   final Color? primaryColor;
   final String? userName;
   final String? userEmail;
+  final IconData buttonIcon;
+  final ButtonShape buttonShape;
+  final String? buttonText;
+  final String modalTitle;
+  final List<FeedbackField>? fields;
 
   const OpenFeedbackButton({
     super.key,
@@ -14,17 +21,48 @@ class OpenFeedbackButton extends StatelessWidget {
     this.primaryColor,
     this.userName,
     this.userEmail,
+    this.buttonIcon = Icons.feedback_outlined,
+    this.buttonShape = ButtonShape.circle,
+    this.buttonText,
+    this.modalTitle = 'Send Feedback',
+    this.fields,
   });
 
   @override
   Widget build(BuildContext context) {
     final color = primaryColor ?? Theme.of(context).colorScheme.primary;
 
-    return FloatingActionButton.small(
-      backgroundColor: color,
-      onPressed: () => _showFeedbackModal(context),
-      child: const Icon(Icons.feedback_outlined, color: Colors.white, size: 20),
-    );
+    switch (buttonShape) {
+      case ButtonShape.pill:
+        return FloatingActionButton.extended(
+          backgroundColor: color,
+          onPressed: () => _showFeedbackModal(context),
+          icon: Icon(buttonIcon, color: Colors.white, size: 20),
+          label: Text(
+            buttonText ?? 'Feedback',
+            style: const TextStyle(color: Colors.white),
+          ),
+        );
+      case ButtonShape.square:
+        return Material(
+          color: color,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => _showFeedbackModal(context),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Icon(buttonIcon, color: Colors.white, size: 20),
+            ),
+          ),
+        );
+      case ButtonShape.circle:
+        return FloatingActionButton.small(
+          backgroundColor: color,
+          onPressed: () => _showFeedbackModal(context),
+          child: Icon(buttonIcon, color: Colors.white, size: 20),
+        );
+    }
   }
 
   void _showFeedbackModal(BuildContext context) {
@@ -40,6 +78,8 @@ class OpenFeedbackButton extends StatelessWidget {
         primaryColor: primaryColor,
         userName: userName,
         userEmail: userEmail,
+        modalTitle: modalTitle,
+        fields: fields,
       ),
     );
   }

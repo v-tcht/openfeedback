@@ -37,6 +37,7 @@ class OpenFeedbackClient {
     String? userEmail,
     Map<String, dynamic>? environment,
     List<ScreenshotAttachment>? screenshots,
+    Map<String, dynamic>? formData,
   }) async {
     final uri = Uri.parse('$endpoint/v1/feedback');
     final request = http.MultipartRequest('POST', uri);
@@ -50,6 +51,9 @@ class OpenFeedbackClient {
     if (userEmail != null) request.fields['user_email'] = userEmail;
     if (environment != null) {
       request.fields['environment'] = jsonEncode(environment);
+    }
+    if (formData != null) {
+      request.fields['form_data'] = jsonEncode(formData);
     }
 
     if (screenshots != null) {

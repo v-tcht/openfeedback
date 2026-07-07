@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'client.dart';
 import 'feedback_button.dart';
+import 'form_schema.dart';
+
+enum ButtonShape { circle, pill, square }
 
 class OpenFeedbackConfig {
   final String endpoint;
@@ -9,6 +12,11 @@ class OpenFeedbackConfig {
   final String? userEmail;
   final Color? primaryColor;
   final Alignment buttonPosition;
+  final IconData buttonIcon;
+  final ButtonShape buttonShape;
+  final String? buttonText;
+  final String modalTitle;
+  final List<FeedbackField>? fields;
 
   const OpenFeedbackConfig({
     required this.endpoint,
@@ -17,6 +25,11 @@ class OpenFeedbackConfig {
     this.userEmail,
     this.primaryColor,
     this.buttonPosition = Alignment.bottomRight,
+    this.buttonIcon = Icons.feedback_outlined,
+    this.buttonShape = ButtonShape.circle,
+    this.buttonText,
+    this.modalTitle = 'Send Feedback',
+    this.fields,
   });
 }
 
@@ -80,6 +93,11 @@ class _OpenFeedbackState extends State<OpenFeedback> {
                 primaryColor: widget.config.primaryColor,
                 userName: widget.config.userName,
                 userEmail: widget.config.userEmail,
+                buttonIcon: widget.config.buttonIcon,
+                buttonShape: widget.config.buttonShape,
+                buttonText: widget.config.buttonText,
+                modalTitle: widget.config.modalTitle,
+                fields: widget.config.fields,
               ),
             ),
           ),
