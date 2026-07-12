@@ -2,4 +2,5 @@ export 'src/client.dart' show OpenFeedbackClient, FeedbackResponse, ScreenshotAt
 export 'src/environment.dart' show DeviceEnvironment;
 export 'src/feedback_button.dart' show OpenFeedbackButton;
 export 'src/feedback_modal.dart' show OpenFeedbackModal;
-export 'src/openfeedback_widget.dart' show OpenFeedback, OpenFeedbackConfig;
+export 'src/form_schema.dart' show FeedbackField, FeedbackFieldType;
+export 'src/openfeedback_widget.dart' show OpenFeedback, OpenFeedbackConfig, ButtonShape;
