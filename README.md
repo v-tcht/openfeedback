@@ -93,42 +93,39 @@ apps/
 
 ## Releasing
 
-### Automated (CI)
+### 1. Bump version
 
-Push a semver tag to trigger the full release pipeline:
+Update the version in `packages/flutter/pubspec.yaml`:
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
+```yaml
+version: 0.2.0
 ```
 
-This will:
-1. Build and push the Docker image to GHCR
-2. Publish the Flutter package to pub.dev
-3. Create a GitHub release with auto-generated notes
+No changelog file needed — CI links pub.dev to the GitHub Release notes automatically.
 
-### Manual
+### 2. Commit, tag, push
 
-**Deploy backend to Cloud Run:**
+```bash
+git add packages/flutter/pubspec.yaml
+git commit -m "release: v0.2.0"
+git tag v0.2.0
+git push origin main --tags
+```
+
+### 3. CI takes over
+
+The tag push triggers the release pipeline which:
+1. Builds and pushes the Docker image to GHCR (`linux/amd64` + `linux/arm64`)
+2. Publishes the Flutter package to pub.dev (via OIDC, no token needed)
+3. Creates a GitHub Release with auto-generated notes
+
+### Deploy backend only
 
 ```bash
 source .env && make deploy
 ```
 
-**Publish Flutter package to pub.dev:**
-
-```bash
-cd packages/flutter
-flutter pub publish
-```
-
-**Publish Docker image:**
-
-```bash
-cd server
-docker build -t ghcr.io/openfeedback/openfeedback:latest .
-docker push ghcr.io/openfeedback/openfeedback:latest
-```
+This deploys the Go server to Cloud Run (scales to zero, CPU boost on cold start).
 
 ## License
 

@@ -52,21 +52,11 @@ jobs:
 
   dart-publish:
     name: Dart package
-    runs-on: ubuntu-latest
     permissions:
       id-token: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-
-      - run: flutter pub get
-        working-directory: packages/flutter
-
-      - run: flutter pub publish --force
-        working-directory: packages/flutter
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: packages/flutter
 
   github-release:
     name: GitHub release
