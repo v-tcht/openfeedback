@@ -1,6 +1,6 @@
 name: openfeedback
 description: In-app feedback widget for Flutter. Collects user feedback with optional screenshots and sends it to your OpenFeedback relay server.
-version: 0.1.3
+version: 0.2.0
 homepage: https://github.com/openfeedback/openfeedback
 repository: https://github.com/openfeedback/openfeedback/tree/main/packages/flutter
 
