@@ -93,20 +93,25 @@ apps/
 
 ## Releasing
 
-### 1. Bump version
+### 1. Bump version and changelog
 
-Update the version in `packages/flutter/pubspec.yaml`:
+Update `packages/flutter/pubspec.yaml`:
 
 ```yaml
 version: 0.2.0
 ```
 
-No changelog file needed — CI links pub.dev to the GitHub Release notes automatically.
+Add an entry to `packages/flutter/CHANGELOG.md`:
+
+```markdown
+## 0.2.0
+
+- What changed
+```
 
 ### 2. Commit, tag, push
 
 ```bash
-git add packages/flutter/pubspec.yaml
 git commit -m "release: v0.2.0"
 git tag v0.2.0
 git push origin main --tags
